@@ -7,9 +7,13 @@ inline void run_stove_control_loop() {
 
   // 1. ANTI-CLOGGING MODE
   if (id(anticlogging_mode).state) {
+    if (id(stove_pwr_status).state || id(system_fault_lock) || !(id(temp_smoke).state < 40.0f)) {
+      id(anticlogging_mode).turn_off();
+      ESP_LOGW("SAFETY", "Anti-clogging refused: stove on, in error or hot");
+      return;
+    }
     static uint32_t last_pulse_start = 0;
     uint32_t now = millis();
-    
     if (now - last_pulse_start >= 12000) {
       if (!id(coclea_pulse).is_running()) {
         id(coclea_pulse).execute(6000);
