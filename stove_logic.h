@@ -58,11 +58,12 @@ inline void run_stove_control_loop() {
     if (!id(smoke_fan).state) id(smoke_fan).turn_on();
     if (!id(water_pump).state) id(water_pump).turn_on();
 
-    if (T_smoke < 45.0f) {
+    if (T_smoke < 40.0f) {
       if (!id(spark_plug).state) id(spark_plug).turn_on();
-    } else {
+    } else if (T_smoke > 50.0f) {
       if (id(spark_plug).state) id(spark_plug).turn_off();
     }
+
 
     // Case A. Fire detected
     if (T_smoke >= id(smoke_start_threshold)) {
