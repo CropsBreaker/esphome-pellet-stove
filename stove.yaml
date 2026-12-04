@@ -2,6 +2,14 @@ esphome:
   name: stove
   includes:
     - stove_logic.h
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          if (id(system_fault_lock)) {
+            id(led_error).turn_on();
+            id(status_message) = "ERROR_LATCHED";
+          }
 
 esp32:
   board: esp32dev

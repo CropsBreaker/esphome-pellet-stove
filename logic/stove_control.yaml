@@ -2,6 +2,7 @@ globals:
 
   - id: system_fault_lock
     type: bool
+    restore_value: true
     initial_value: 'false'
     
   # PID Params
@@ -137,8 +138,7 @@ switch:
             and:
               - not:
                   switch.is_on: coclea_bypass
-              - not:
-                  switch.is_on: led_error
+              - lambda: 'return !id(system_fault_lock);'
           then:
             - script.execute: boot_sequence
           else:
