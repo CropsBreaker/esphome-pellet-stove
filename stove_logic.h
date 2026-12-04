@@ -168,10 +168,12 @@ inline void run_stove_control_loop() {
       float max_run_this_cycle = dt - MIN_REST_TIME;
       t_on = fminf(pellet_bucket, max_run_this_cycle);
       pellet_bucket -= t_on;
-  } else if (T_smoke < 130.0f) {
-      t_on = dt * 0.35f; 
+  } else if (T_smoke < 130.0f && error > 0.0f) {
+      t_on = dt * 0.35f;
   }
 
+  if (T_water > id(T_target) + 5.0f) t_on = 0.0f;
+  
   ESP_LOGD("PID_CTRL", "Err:%.1f | P:%.2f I:%.2f D:%.2f | Out:%.2f | Buck:%.2fs | ACT:%.2fs", 
           error, (id(K_p)*error), (id(K_i)*id(integral)), (id(K_d)*derivative), 
           pid_power, (pellet_bucket + t_on), t_on);
