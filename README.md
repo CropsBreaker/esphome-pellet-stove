@@ -40,7 +40,7 @@ The DS18B20 address is currently configured as `0x9f0192d446c62528` in `hardware
 ## Setup and flashing
 
 1. Install ESPHome and connect the ESP32.
-2. Use the `common/*.yaml.example` files as templates for the local configuration files expected by `common/base.yaml`. Set your Wi-Fi network and fallback access-point name, and provide the secrets referenced by the configuration: `api_encryption_key`, `wifi_password`, and `ota_password`. Keep real credentials out of version control; local `common` configuration files are ignored.
+2. Copy `common/wifi.yaml.example` to `common/wifi.yaml` and `common/ota.yaml.example` to `common/ota.yaml`, then set your Wi-Fi network and fallback access-point name. Use `common/secrets.yaml.example` as a template for ESPHome's `secrets.yaml` alongside `stove.yaml`, and provide `api_encryption_key`, `wifi_password`, and `ota_password`. Keep real credentials out of version control; local secrets and `common` configuration files are ignored.
 3. Check that the DS18B20 address and GPIO assignments match your hardware. Review relay polarity and safe states against the actual interface circuitry before connecting the stove.
 4. Validate and flash from the repository root:
 
@@ -104,7 +104,7 @@ PID output accumulates as requested auger-on time in a capped bucket. When enoug
 - Normal shutdown stops the auger and igniter, runs the smoke fan, and waits for flue temperature below 80 °C and water temperature below 60 °C. It waits at most 45 minutes, then runs the fan for a further 2 minutes before turning off the fan and pump.
 - A water-sensor failure, water temperature above 80 °C, run-mode flue temperature below 50 °C (flame loss), flue temperature above 350 °C, or startup timeout triggers a critical exit.
 - Critical exit latches the fault across reboots, stops the auger and igniter, turns off backup heat, runs the smoke fan and water pump, lights the error indicator, and begins the shutdown/cooling sequence. Fault reset is refused while the master control is on.
-- The backup-heater manager checks every 2 seconds. It enables the backup relay when there is heat demand, the error indicator is on, and both the pump and smoke fan are off. Otherwise it disables the relay. Releasing the physical switch also explicitly disables backup heat.
+- The backup-heater manager checks every 2 seconds. It enables the backup relay when there is heat demand, the error indicator is on, and both the pump and smoke fan are off. Otherwise it disables the relay. Releasing the physical switch explicitly disables backup heat; if remote heat demand remains active, the manager can enable it again when its conditions are met.
 
 Fault and status strings currently used include `OFF`, `START_LOAD_PELLET`, `START_WAITING_FIRE`, `RUN_OK`, `TURNING_OFF`, `ERROR_LATCHED`, `ERROR_WATER_SENSOR_FAIL`, `ERROR_WATER_OVERHEAT`, `ERROR_STARTUP_TIMEOUT`, `ERROR_FLAME_LOSS`, and `ERROR_SMOKE_OVERHEAT`.
 
