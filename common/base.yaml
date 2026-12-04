@@ -11,11 +11,11 @@ wifi:
   <<: !include wifi.yaml
   
 logger:
-  level: DEBUG
+  level: INFO
   logs:
-    sensor: DEBUG
-    dallas.temp: WARN
-    max6675: WARN
-    PID_CTRL: DEBUG
+    sensor: INFO
+    dallas.temp: INFO
+    max6675: INFO
+    PID_CTRL: INFO
     STATE_MGR: WARN
     SAFETY: ERROR
