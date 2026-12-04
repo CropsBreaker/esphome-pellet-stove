@@ -121,6 +121,7 @@ switch:
     id: stove_pwr_status
     optimistic: true
     on_turn_on:
+      - script.stop: stop_all
       - logger.log:
           tag: "STATE_MGR"
           level: WARN
@@ -146,7 +147,6 @@ switch:
                 level: ERROR
                 format: "Boot refused: Check safety conditions"
             - switch.turn_off: stove_pwr_status
-
 # --- MAIN LOOPS ---
 interval:
   - interval: 1s
@@ -180,54 +180,47 @@ script:
   - id: stop_all
     mode: restart
     then:
+      - script.stop: boot_sequence
       - script.stop: coclea_pulse
       - switch.turn_off: coclea
-      - delay: 1000ms
-      
       - switch.turn_off: spark_plug
-      - delay: 1000ms
-      
-      - switch.turn_off: water_pump
-      
+      - switch.turn_on: smoke_fan
       - lambda: |-
           if (!id(system_fault_lock)) {
             id(status_message) = "TURNING_OFF";
           }
-          
-      - delay: 600s
+      - wait_until:
+          condition:
+            lambda: 'return id(temp_smoke).state < 80.0f && id(temp_water).state < 60.0f;'
+          timeout: 45min
+      - delay: 120s
       - switch.turn_off: smoke_fan
-      
+      - switch.turn_off: water_pump
       - lambda: |-
-          if (id(system_fault_lock)) {
-            ESP_LOGW("STOP", "Emergency Stop. Error Flag maintained.");
-            id(led_ok).turn_off();
-            id(led_warning).turn_off();
-          } else {
-            ESP_LOGI("STOP", "Manual Stop completed.");
-            id(led_ok).turn_off();
-            id(led_warning).turn_off();
-            
-            if (!id(system_fault_lock)) {
-              id(status_message) = "OFF";
-            }
+          id(led_ok).turn_off();
+          id(led_warning).turn_off();
+          if (!id(system_fault_lock)) {
+            id(status_message) = "OFF";
           }
 
   - id: boot_sequence
     mode: single
     then:
       - switch.turn_on: led_warning
-      - globals.set:
-          id: status_message
-          value: '"START_LOAD_PELLET"'
-      - logger.log: "Phase 1: Pre-Load Pellet"
       - if:
           condition:
-            not:
-              switch.is_on: coclea_bypass
+            lambda: 'return id(temp_smoke).state < id(smoke_min_run);'
           then:
+            - globals.set:
+                id: status_message
+                value: '"START_LOAD_PELLET"'
+            - logger.log: "Phase 1: Pre-Load Pellet"
             - switch.turn_on: coclea
-      - delay: 90s
-      - switch.turn_off: coclea
+            - wait_until:
+                condition:
+                  lambda: 'return id(temp_smoke).state >= id(smoke_start_threshold) || id(system_fault_lock);'
+                timeout: 90s
+            - switch.turn_off: coclea
       - globals.set:
           id: status_message
           value: '"START_WAITING_FIRE"'
@@ -243,23 +236,14 @@ script:
       - globals.set:
           id: system_fault_lock
           value: 'true'
-          
-      - switch.turn_off: backup_heater
-      - delay: 100ms
-          
+      - script.stop: boot_sequence
       - script.stop: coclea_pulse
-      - delay: 500ms
       - switch.turn_off: coclea
-      - delay: 1000ms
       - switch.turn_off: spark_plug
-      - delay: 1000ms
-      
-      - switch.turn_off: water_pump
-      - delay: 1000ms
-      - switch.turn_off: smoke_fan
-      
+      - switch.turn_off: backup_heater
+      - switch.turn_on: smoke_fan
+      - switch.turn_on: water_pump
       - switch.turn_on: led_error
-      
       - script.execute: stop_all
 
   - id: coclea_pulse

@@ -7,9 +7,13 @@ inline void run_stove_control_loop() {
 
   // 1. ANTI-CLOGGING MODE
   if (id(anticlogging_mode).state) {
+    if (id(stove_pwr_status).state || id(system_fault_lock) || !(id(temp_smoke).state < 40.0f)) {
+      id(anticlogging_mode).turn_off();
+      ESP_LOGW("SAFETY", "Anti-clogging refused: stove on, in error or hot");
+      return;
+    }
     static uint32_t last_pulse_start = 0;
     uint32_t now = millis();
-    
     if (now - last_pulse_start >= 12000) {
       if (!id(coclea_pulse).is_running()) {
         id(coclea_pulse).execute(6000);
@@ -34,12 +38,19 @@ inline void run_stove_control_loop() {
   float T_water = id(temp_water).state;
 
   // 3. SANITY CHECK (Sensor Health)
-  if (std::isnan(T_smoke) || T_smoke < 0) {
-    id(status_message) = "ERROR_SMOKE_SENSOR_FAIL";
-    ESP_LOGE("SAFETY", "CRITICAL: Sonda Fumi Fail!");
+  if (std::isnan(T_water)) {
+    id(status_message) = "ERROR_WATER_SENSOR_FAIL";
+    ESP_LOGE("SAFETY", "CRITICAL: Water sensor fail!");
     id(critical_exit).execute();
     return;
   }
+  if (T_water > 80.0f) {
+    id(status_message) = "ERROR_WATER_OVERHEAT";
+    ESP_LOGE("SAFETY", "OVERHEAT WATER.");
+    id(critical_exit).execute();
+    return;
+  }
+
 
   // 4. STARTUP LOGIC
   if (!id(launch_status)) {
@@ -85,9 +96,11 @@ inline void run_stove_control_loop() {
       if (T_smoke < 45.0f) {
         id(status_message) = "START_WAITING_FIRE";
       } else {
-        ESP_LOGW("STATE_MGR", ">>> SMALL FIRE DETECTED. Continuing BOOT SEQUENCE. <<<");
-        if (!id(coclea_pulse).is_running()) {
-          id(coclea_pulse).execute((int)(8 * 1000));
+        static uint32_t last_small_fire_pulse = 0;
+        if (now - last_small_fire_pulse >= 30000 && !id(coclea_pulse).is_running()) {
+          ESP_LOGW("STATE_MGR", "Small fire: feed pulse");
+          id(coclea_pulse).execute(5000);
+          last_small_fire_pulse = now;
         }
       }
     }
@@ -106,13 +119,6 @@ inline void run_stove_control_loop() {
   if (T_smoke > id(smoke_max_safety)) {
     id(status_message) = "ERROR_SMOKE_OVERHEAT";
     ESP_LOGE("SAFETY", "OVERHEAT SMOKE.");
-    id(critical_exit).execute();
-    return;
-  }
-
-  if (!std::isnan(T_water) && T_water > 85.0) {
-    id(status_message) = "ERROR_WATER_OVERHEAT";
-    ESP_LOGE("SAFETY", "OVERHEAT WATER.");
     id(critical_exit).execute();
     return;
   }

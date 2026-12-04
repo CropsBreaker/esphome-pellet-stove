@@ -55,7 +55,7 @@ binary_sensor:
     name: "PHYSICAL_SWITCH"
     id: physical_sw
     filters:
-      - delayed_on_off: 100ms
+      - delayed_on_off: 2s
     on_press:
       - script.execute: sync_stove_state
     on_release:
