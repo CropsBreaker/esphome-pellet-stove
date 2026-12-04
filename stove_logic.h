@@ -89,9 +89,11 @@ inline void run_stove_control_loop() {
       if (T_smoke < 45.0f) {
         id(status_message) = "START_WAITING_FIRE";
       } else {
-        ESP_LOGW("STATE_MGR", ">>> SMALL FIRE DETECTED. Continuing BOOT SEQUENCE. <<<");
-        if (!id(coclea_pulse).is_running()) {
-          id(coclea_pulse).execute((int)(8 * 1000));
+        static uint32_t last_small_fire_pulse = 0;
+        if (now - last_small_fire_pulse >= 30000 && !id(coclea_pulse).is_running()) {
+          ESP_LOGW("STATE_MGR", "Small fire: feed pulse");
+          id(coclea_pulse).execute(5000);
+          last_small_fire_pulse = now;
         }
       }
     }
