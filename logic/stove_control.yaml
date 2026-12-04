@@ -62,7 +62,7 @@ text_sensor:
     name: "STOVE_STATUS"
     id: stove_status_text
     icon: "mdi:fireplace-off"
-    update_interval: 1s
+    update_interval: 5s
     lambda: return id(status_message);
 
 button:
