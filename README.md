@@ -37,7 +37,7 @@ This project implements a hybrid control system for a pellet stove using an ESP3
 | **Water pump relay** | GPIO 32 | Output (Relay) | Relay to control the water pump |
 | **Backup heating relay** | GPIO 27 | Output (Relay) | Relay to control a clean contact used to enable the backup relay |
 | **Physical Sw** | GPIO 16 | Input (PD) | Input status from external PLC |
-| **LED OK** | GPIO 27 | Output | RUN mode active |
+| **LED OK** | GPIO 22 | Output | RUN mode active |
 | **LED Warning** | GPIO 13 | Output | Boot/Startup sequence |
 | **LED Error** | GPIO 14 | Output | Critical Safety Error |
 

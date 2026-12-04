@@ -129,7 +129,7 @@ switch:
     restore_mode: ALWAYS_OFF
 
   - platform: gpio
-    pin: 12
+    pin: 22
     id: led_ok
     internal: true
     restore_mode: ALWAYS_OFF
