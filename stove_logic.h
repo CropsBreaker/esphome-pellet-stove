@@ -123,13 +123,6 @@ inline void run_stove_control_loop() {
     return;
   }
 
-  if (!std::isnan(T_water) && T_water > 85.0) {
-    id(status_message) = "ERROR_WATER_OVERHEAT";
-    ESP_LOGE("SAFETY", "OVERHEAT WATER.");
-    id(critical_exit).execute();
-    return;
-  }
-
   id(status_message) = "RUN_OK";
 
   // --- 6. PID LOOP & ACTUATOR CONTROL ---
