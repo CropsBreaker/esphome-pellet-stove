@@ -1,12 +1,15 @@
 api:
   encryption:
       key: !secret api_encryption_key
+  reboot_timeout: 0s
 
 
 ota: !include ota.yaml
 
-wifi: !include wifi.yaml
-
+wifi:
+  reboot_timeout: 0s
+  <<: !include wifi.yaml
+  
 logger:
   level: DEBUG
   logs:
