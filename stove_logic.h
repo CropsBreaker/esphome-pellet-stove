@@ -38,12 +38,19 @@ inline void run_stove_control_loop() {
   float T_water = id(temp_water).state;
 
   // 3. SANITY CHECK (Sensor Health)
-  if (std::isnan(T_smoke) || T_smoke < 0) {
-    id(status_message) = "ERROR_SMOKE_SENSOR_FAIL";
-    ESP_LOGE("SAFETY", "CRITICAL: Sonda Fumi Fail!");
+  if (std::isnan(T_water)) {
+    id(status_message) = "ERROR_WATER_SENSOR_FAIL";
+    ESP_LOGE("SAFETY", "CRITICAL: Water sensor fail!");
     id(critical_exit).execute();
     return;
   }
+  if (T_water > 80.0f) {
+    id(status_message) = "ERROR_WATER_OVERHEAT";
+    ESP_LOGE("SAFETY", "OVERHEAT WATER.");
+    id(critical_exit).execute();
+    return;
+  }
+
 
   // 4. STARTUP LOGIC
   if (!id(launch_status)) {
