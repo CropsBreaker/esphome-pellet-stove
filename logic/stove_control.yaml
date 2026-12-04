@@ -207,18 +207,20 @@ script:
     mode: single
     then:
       - switch.turn_on: led_warning
-      - globals.set:
-          id: status_message
-          value: '"START_LOAD_PELLET"'
-      - logger.log: "Phase 1: Pre-Load Pellet"
       - if:
           condition:
-            not:
-              switch.is_on: coclea_bypass
+            lambda: 'return id(temp_smoke).state < id(smoke_min_run);'
           then:
+            - globals.set:
+                id: status_message
+                value: '"START_LOAD_PELLET"'
+            - logger.log: "Phase 1: Pre-Load Pellet"
             - switch.turn_on: coclea
-      - delay: 90s
-      - switch.turn_off: coclea
+            - wait_until:
+                condition:
+                  lambda: 'return id(temp_smoke).state >= id(smoke_start_threshold) || id(system_fault_lock);'
+                timeout: 90s
+            - switch.turn_off: coclea
       - globals.set:
           id: status_message
           value: '"START_WAITING_FIRE"'
