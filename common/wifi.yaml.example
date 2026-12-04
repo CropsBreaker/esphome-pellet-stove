@@ -1,0 +1,5 @@
+ssid: ""
+password: !secret wifi_password
+ap:
+    ssid: ""
+    password: !secret wifi_password
