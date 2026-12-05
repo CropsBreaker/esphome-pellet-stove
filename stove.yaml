@@ -21,3 +21,4 @@ packages:
   system: !include common/base.yaml
   hardware: !include hardware/stove_hal.yaml
   logic: !include logic/stove_control.yaml
+  pellet: !include logic/pellet.yaml

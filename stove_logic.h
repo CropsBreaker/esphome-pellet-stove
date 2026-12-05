@@ -2,6 +2,35 @@
 #include "esphome.h"
 #include <cmath>
 
+inline float auger_seconds_now() {
+  float s = id(auger_seconds_total);
+  if (id(auger_on_since) != 0) s += (millis() - id(auger_on_since)) / 1000.0f;
+  return s;
+}
+
+inline float auger_g_per_s_safe() {
+  float g = id(auger_g_per_s).state;
+  return std::isnan(g) ? 0.0f : g;
+}
+
+inline float pellet_used_kg() {
+  return auger_seconds_now() * auger_g_per_s_safe() / 1000.0f;
+}
+
+inline float hopper_level_kg() {
+  float consumed = (auger_seconds_now() - id(hopper_ref_seconds)) * auger_g_per_s_safe() / 1000.0f;
+  float level = id(hopper_ref_level_kg) - consumed;
+  float cap = id(hopper_capacity_kg).state;
+  if (!std::isnan(cap)) level = fminf(level, cap);
+  return fmaxf(level, 0.0f);
+}
+
+inline float hopper_level_percent() {
+  float cap = id(hopper_capacity_kg).state;
+  if (std::isnan(cap) || cap <= 0.0f) return 0.0f;
+  return 100.0f * hopper_level_kg() / cap;
+}
+
 inline void run_stove_control_loop() {
   static float pellet_bucket = 0.0f;
 
