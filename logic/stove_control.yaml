@@ -187,6 +187,7 @@ script:
       - switch.turn_off: coclea
       - switch.turn_off: spark_plug
       - switch.turn_on: smoke_fan
+      - switch.turn_on: water_pump
       - lambda: |-
           if (!id(system_fault_lock)) {
             id(status_message) = "TURNING_OFF";
