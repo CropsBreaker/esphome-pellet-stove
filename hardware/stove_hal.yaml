@@ -105,6 +105,17 @@ switch:
     name: "COCLEA_MOTOR"
     internal: false
     restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - lambda: |-
+          if (id(auger_on_since) == 0) {
+            id(auger_on_since) = millis() | 1;
+          }
+    on_turn_off:
+      - lambda: |-
+          if (id(auger_on_since) != 0) {
+            id(auger_seconds_total) += (millis() - id(auger_on_since)) / 1000.0f;
+            id(auger_on_since) = 0;
+          }
 
   - platform: gpio
     pin: 32

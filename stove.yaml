@@ -6,10 +6,12 @@ esphome:
     priority: -100
     then:
       - lambda: |-
+          id(T_target) = id(water_target).state;
           if (id(system_fault_lock)) {
             id(led_error).turn_on();
             id(status_message) = "ERROR_LATCHED";
           }
+      - script.execute: stop_all
 esp32:
   board: esp32dev
   framework:
@@ -19,3 +21,4 @@ packages:
   system: !include common/base.yaml
   hardware: !include hardware/stove_hal.yaml
   logic: !include logic/stove_control.yaml
+  pellet: !include logic/pellet.yaml

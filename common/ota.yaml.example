@@ -1,2 +1,12 @@
 - platform: esphome
   password: !secret ota_password
+
+- platform: esphome
+  password: !secret ota_password
+  on_begin:
+    - script.stop: boot_sequence
+    - script.stop: coclea_pulse
+    - switch.turn_off: coclea
+    - switch.turn_off: spark_plug
+    - switch.turn_on: smoke_fan
+    - switch.turn_on: water_pump

@@ -40,7 +40,6 @@ globals:
   - id: T_target
     type: float
     initial_value: '60.0'
-    restore_value: true
   - id: integral
     type: float
     initial_value: '0.0'
@@ -64,6 +63,21 @@ text_sensor:
     icon: "mdi:fireplace-off"
     update_interval: 5s
     lambda: return id(status_message);
+
+number:
+  - platform: template
+    name: "WATER_TARGET"
+    id: water_target
+    unit_of_measurement: "°C"
+    min_value: 45
+    max_value: 70
+    step: 1
+    entity_category: "config"
+    optimistic: true
+    restore_value: true
+    initial_value: 60
+    on_value:
+      - lambda: 'id(T_target) = x;'
 
 button:
   - platform: template
