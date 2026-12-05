@@ -121,6 +121,8 @@ switch:
     name: "STOVE_PWR_STATUS"
     id: stove_pwr_status
     optimistic: true
+    on_turn_off:
+      - script.execute: stop_all
     on_turn_on:
       - script.stop: stop_all
       - logger.log:
@@ -185,6 +187,7 @@ script:
       - switch.turn_off: coclea
       - switch.turn_off: spark_plug
       - switch.turn_on: smoke_fan
+      - switch.turn_on: water_pump
       - lambda: |-
           if (!id(system_fault_lock)) {
             id(status_message) = "TURNING_OFF";

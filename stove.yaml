@@ -10,7 +10,6 @@ esphome:
             id(led_error).turn_on();
             id(status_message) = "ERROR_LATCHED";
           }
-
 esp32:
   board: esp32dev
   framework:
