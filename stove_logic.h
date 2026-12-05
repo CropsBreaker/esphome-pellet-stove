@@ -51,6 +51,12 @@ inline void run_stove_control_loop() {
     return;
   }
 
+  if (std::isnan(T_smoke) || T_smoke < 0) {
+    id(status_message) = "ERROR_SMOKE_SENSOR_FAIL";
+    ESP_LOGE("SAFETY", "CRITICAL: Smoke sensor fail!");
+    id(critical_exit).execute();
+    return;
+  }
 
   // 4. STARTUP LOGIC
   if (!id(launch_status)) {
