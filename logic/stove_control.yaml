@@ -72,6 +72,7 @@ number:
     min_value: 45
     max_value: 70
     step: 1
+    entity_category: "config"
     optimistic: true
     restore_value: true
     initial_value: 60
